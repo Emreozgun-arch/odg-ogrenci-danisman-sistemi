@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: odg_db
+          POSTGRES_USER: odg
+          POSTGRES_PASSWORD: odg
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U odg -d odg_db"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/odg_db?currentSchema=odg
+      DB_USERNAME: odg
+      DB_PASSWORD: odg
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Veritabanı şemasını ve örnek veriyi yükle
+        env:
+          PGPASSWORD: odg
+        run: |
+          psql -h localhost -U odg -d odg_db -v ON_ERROR_STOP=1 -f db/schema.sql
+          psql -h localhost -U odg -d odg_db -v ON_ERROR_STOP=1 -f db/seed.sql
+
+      - name: Derle ve testleri çalıştır
+        run: ./mvnw -B verify
