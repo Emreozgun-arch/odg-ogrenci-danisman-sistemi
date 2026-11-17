@@ -1,0 +1,109 @@
+@startuml class
+!pragma layout smetana
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Sınıf Diyagramı
+abstract class Kullanici {
+  -id: int
+  -email: String
+  -sifreHash: String
+  -adSoyad: String
+  -rol: Rol
+  +girisYap(email, sifre): bool
+}
+class Ogrenci {
+  -ogrenciNo: String
+  -bolum: String
+  +randevuTalepEt(slot, konu): Randevu
+}
+class Danisman {
+  -unvan: String
+  -ofis: String
+  +slotTanimla(bas, bit): MusaitlikSlotu
+  +talebiOnayla(r: Randevu)
+  +talebiReddet(r: Randevu, gerekce)
+}
+class Koordinator {
+  +danismanAta(o: Ogrenci, d: Danisman, donem)
+  +raporOlustur(bas, bit): Rapor
+}
+class DanismanAtamasi {
+  -donem: String
+  -aktif: bool
+}
+class MusaitlikSlotu {
+  -id: int
+  -baslangic: DateTime
+  -bitis: DateTime
+  -yer: String
+  -online: bool
+  +doluMu(): bool
+}
+class Randevu {
+  -id: int
+  -konu: String
+  -aciklama: String
+  -durum: RandevuDurumu
+  -redGerekcesi: String
+  +onayla()
+  +reddet(gerekce)
+  +iptalEt(kullanici, gerekce)
+}
+class GorusmeNotu {
+  -metin: String
+  -olusturma: DateTime
+}
+class AksiyonMaddesi {
+  -aciklama: String
+  -sonTarih: Date
+  -tamamlandi: bool
+}
+class Proje {
+  -baslik: String
+  -aciklama: String
+  -donem: String
+  -durum: String
+  +ilerlemeYuzdesi(): int
+}
+class Asama {
+  -sira: int
+  -baslik: String
+  -sonTarih: DateTime
+}
+class Teslim {
+  -dosyaYolu: String
+  -teslimTarihi: DateTime
+  -gec: bool
+  -karar: String
+  -geriBildirim: String
+}
+class Bildirim {
+  -tur: String
+  -mesaj: String
+  -okundu: bool
+}
+enum RandevuDurumu {
+  BEKLEMEDE
+  ONAYLANDI
+  REDDEDILDI
+  IPTAL
+  TAMAMLANDI
+  GELMEDI
+}
+Kullanici <|-- Ogrenci
+Kullanici <|-- Danisman
+Kullanici <|-- Koordinator
+Ogrenci "1" -- "0..*" DanismanAtamasi
+Danisman "1" -- "0..*" DanismanAtamasi
+Danisman "1" *-- "0..*" MusaitlikSlotu
+MusaitlikSlotu "1" -- "0..*" Randevu
+Ogrenci "1" -- "0..*" Randevu : talep eder
+Randevu "1" *-- "0..1" GorusmeNotu
+GorusmeNotu "1" *-- "0..*" AksiyonMaddesi
+Proje "0..*" -- "1..2" Ogrenci : ekip
+Proje "0..*" -- "1" Danisman
+Proje "1" *-- "1..*" Asama
+Asama "1" *-- "0..*" Teslim
+Kullanici "1" -- "0..*" Bildirim
+Randevu ..> RandevuDurumu
+@enduml

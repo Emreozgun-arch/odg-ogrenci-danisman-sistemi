@@ -1,0 +1,34 @@
+@startuml sequence_randevu
+skinparam shadowing false
+title Sequence Diyagramı — Randevu Talebi ve Onayı
+actor Öğrenci
+participant "Web Arayüzü" as UI
+participant "RandevuServisi" as RS
+database "Veritabanı" as DB
+participant "BildirimServisi" as BS
+actor Danışman
+Öğrenci -> UI : Müsait slotları aç
+UI -> RS : musaitSlotlar(danismanId)
+RS -> DB : SELECT boş slotlar
+DB --> RS : slot listesi
+RS --> UI : slot listesi
+Öğrenci -> UI : Slot seç, konu yaz, gönder
+UI -> RS : talepOlustur(slotId, konu)
+RS -> RS : BR-02: >= 24 saat kaldı mı?
+RS -> DB : bekleyen talep sayısı (BR-05)
+DB --> RS : n
+alt n < 2 ve kural geçerli
+  RS -> DB : INSERT randevu (BEKLEMEDE)
+  RS -> BS : bildir(danisman, "yeni talep")
+  BS --> Danışman : e-posta + sistem bildirimi
+  RS --> UI : talep oluşturuldu
+else kural ihlali
+  RS --> UI : hata mesajı
+end
+Danışman -> UI : Talebi onayla
+UI -> RS : onayla(randevuId)
+RS -> DB : UPDATE durum = ONAYLANDI
+RS -> DB : aynı slottaki diğer talepleri REDDEDILDI yap (BR-04)
+RS -> BS : bildir(öğrenci(ler), karar)
+BS --> Öğrenci : onay bildirimi
+@enduml

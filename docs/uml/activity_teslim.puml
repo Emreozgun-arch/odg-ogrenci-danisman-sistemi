@@ -1,0 +1,32 @@
+@startuml activity_teslim
+skinparam shadowing false
+title Activity Diyagramı — Proje Aşama Teslim Süreci
+|Öğrenci|
+start
+repeat
+  :Aşamayı seç;
+  :Dosya ve açıklama yükle;
+  |Sistem|
+repeat while (Tür pdf/docx/zip ve boyut <= 20 MB?) is (hayır: hata göster) not (evet)
+if (Son tarih geçti mi?) then (evet)
+  :Teslimi "Geç" işaretle (BR-07);
+else (hayır)
+  :Teslimi "Zamanında" işaretle;
+endif
+:Teslimi kaydet;
+:Danışmana bildirim gönder;
+|Danışman|
+:Teslimi incele;
+if (Karar?) then (Kabul)
+  :Aşamayı tamamlandı yap;
+  |Sistem|
+  :Proje ilerleme yüzdesini güncelle;
+else (Revizyon gerekli)
+  |Danışman|
+  :Geri bildirim yaz;
+  |Sistem|
+  :Aşamayı yeniden teslime aç;
+  :Öğrenciye bildirim gönder;
+endif
+stop
+@enduml

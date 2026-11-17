@@ -1,0 +1,133 @@
+@startuml er
+!pragma layout smetana
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+title ER Diyagramı — odg_db (PostgreSQL 16)
+entity "aksiyon_maddesi" as aksiyon_maddesi {
+  * id : integer <<PK>>
+  --
+  not_id : integer <<FK>>
+  aciklama : text
+  son_tarih : date
+  tamamlandi : boolean
+}
+entity "asama" as asama {
+  * id : integer <<PK>>
+  --
+  proje_id : integer <<FK>>
+  sira : smallint
+  baslik : varchar
+  son_tarih : timestamptz
+  tamamlandi : boolean
+}
+entity "audit_log" as audit_log {
+  * id : bigint <<PK>>
+  --
+  kullanici_id : integer <<FK>>
+  islem : varchar
+  tablo : varchar
+  kayit_id : integer
+  zaman : timestamptz
+}
+entity "bildirim" as bildirim {
+  * id : integer <<PK>>
+  --
+  kullanici_id : integer <<FK>>
+  tur : varchar
+  mesaj : text
+  okundu : boolean
+  olusturma : timestamptz
+}
+entity "danisman_atamasi" as danisman_atamasi {
+  * id : integer <<PK>>
+  --
+  ogrenci_id : integer <<FK>>
+  danisman_id : integer <<FK>>
+  donem : varchar
+  aktif : boolean
+}
+entity "gorusme_notu" as gorusme_notu {
+  * id : integer <<PK>>
+  --
+  randevu_id : integer <<FK>>
+  metin : text
+  olusturma : timestamptz
+}
+entity "kullanici" as kullanici {
+  * id : integer <<PK>>
+  --
+  email : varchar
+  sifre_hash : varchar
+  ad_soyad : varchar
+  rol : enum
+  ogrenci_no : varchar
+  bolum : varchar
+  hatali_giris : smallint
+  kilit_bitis : timestamptz
+  olusturma : timestamptz
+}
+entity "musaitlik_slotu" as musaitlik_slotu {
+  * id : integer <<PK>>
+  --
+  danisman_id : integer <<FK>>
+  baslangic : timestamptz
+  bitis : timestamptz
+  yer : varchar
+  online : boolean
+}
+entity "proje" as proje {
+  * id : integer <<PK>>
+  --
+  baslik : varchar
+  aciklama : text
+  donem : varchar
+  danisman_id : integer <<FK>>
+  durum : varchar
+}
+entity "proje_uyesi" as proje_uyesi {
+  * proje_id : integer <<PK>>
+  * ogrenci_id : integer <<PK>>
+  --
+}
+entity "randevu" as randevu {
+  * id : integer <<PK>>
+  --
+  slot_id : integer <<FK>>
+  ogrenci_id : integer <<FK>>
+  konu : varchar
+  aciklama : text
+  durum : enum
+  red_gerekcesi : text
+  iptal_gerekcesi : text
+  olusturma : timestamptz
+  guncelleme : timestamptz
+}
+entity "teslim" as teslim {
+  * id : integer <<PK>>
+  --
+  asama_id : integer <<FK>>
+  yukleyen_id : integer <<FK>>
+  dosya_adi : varchar
+  dosya_boyut : integer
+  teslim_tarihi : timestamptz
+  gec : boolean
+  karar : enum
+  geri_bildirim : text
+}
+kullanici ||--o{ randevu
+randevu ||--o{ gorusme_notu
+gorusme_notu ||--o{ aksiyon_maddesi
+kullanici ||--o{ proje
+proje ||--o{ proje_uyesi
+kullanici ||--o{ proje_uyesi
+proje ||--o{ asama
+asama ||--o{ teslim
+kullanici ||--o{ teslim
+kullanici ||--o{ danisman_atamasi
+kullanici ||--o{ danisman_atamasi
+kullanici ||--o{ musaitlik_slotu
+musaitlik_slotu ||--o{ randevu
+kullanici ||--o{ bildirim
+kullanici ||--o{ audit_log
+@enduml

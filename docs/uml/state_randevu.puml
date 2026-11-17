@@ -1,0 +1,16 @@
+@startuml state_randevu
+!pragma layout smetana
+skinparam shadowing false
+title State Diyagramı — Randevu Durumları
+[*] --> Beklemede : öğrenci talep eder
+Beklemede --> Onaylandi : danışman onaylar
+Beklemede --> Reddedildi : danışman reddeder /\nslot başka talebe verildi (BR-04)
+Beklemede --> Iptal : öğrenci geri çeker
+Onaylandi --> Iptal : iptal (öğrenci >= 2 saat kala, BR-03)
+Onaylandi --> Tamamlandi : görüşme yapıldı
+Onaylandi --> Gelmedi : öğrenci gelmedi
+Tamamlandi --> [*] : not girildi (BR-08)
+Reddedildi --> [*]
+Iptal --> [*]
+Gelmedi --> [*]
+@enduml

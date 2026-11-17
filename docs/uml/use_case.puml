@@ -1,0 +1,54 @@
+@startuml use_case
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Öğrenci–Danışman Görüşme ve Proje Takip Sistemi — Use Case Diyagramı
+actor "Öğrenci" as O
+actor "Danışman" as D
+actor "Koordinatör" as K
+actor "Sistem Yöneticisi" as Y
+actor "Zamanlayıcı" as Z
+rectangle "ODG Sistemi" {
+  usecase "Giriş yap (FR-01)" as UC1
+  usecase "Müsait slotları görüntüle (FR-04)" as UC4
+  usecase "Randevu talep et (FR-05)" as UC5
+  usecase "Randevu iptal et / ertele (FR-07)" as UC7
+  usecase "Görüşme geçmişini görüntüle (FR-09)" as UC9
+  usecase "Proje oluştur (FR-10)" as UC10
+  usecase "Aşama teslimi yükle (FR-12)" as UC12
+  usecase "Müsaitlik slotu tanımla (FR-03)" as UC3
+  usecase "Talebi onayla / reddet (FR-06)" as UC6
+  usecase "Görüşme notu ve aksiyon gir (FR-08)" as UC8
+  usecase "Proje aşamalarını tanımla (FR-11)" as UC11
+  usecase "Teslimi değerlendir (FR-13)" as UC13
+  usecase "Öğrenci-danışman ataması yap (FR-15)" as UC15
+  usecase "Rapor al (FR-16)" as UC16
+  usecase "Kullanıcı ve rol yönet (FR-02)" as UC2
+  usecase "Bildirim / hatırlatma gönder (FR-14)" as UC14
+  usecase "Kural kontrolü (BR-02, BR-05)" as UCK
+}
+O --> UC1
+O --> UC4
+O --> UC5
+O --> UC7
+O --> UC9
+O --> UC10
+O --> UC12
+D --> UC1
+D --> UC3
+D --> UC6
+D --> UC7
+D --> UC8
+D --> UC9
+D --> UC11
+D --> UC13
+K --> UC15
+K --> UC16
+Y --> UC2
+Z --> UC14
+UC5 ..> UCK : <<include>>
+UC5 ..> UC4 : <<include>>
+UC6 ..> UC14 : <<include>>
+UC7 ..> UC14 : <<include>>
+@enduml
