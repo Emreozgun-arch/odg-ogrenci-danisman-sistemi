@@ -2,9 +2,9 @@ SET search_path TO odg;
 INSERT INTO kullanici(email, sifre_hash, ad_soyad, rol, ogrenci_no, bolum) VALUES
  ('emreolca@maltepe.edu.tr',   '$2b$12$ornekHashDanisman', 'Emre Olca',          'DANISMAN',    NULL,        'Yazılım Mühendisliği'),
  ('koordinator@maltepe.edu.tr','$2b$12$ornekHashKoord',    'Bölüm Koordinatörü', 'KOORDINATOR', NULL,        'Yazılım Mühendisliği'),
- ('ogrenci1@maltepe.edu.tr',   '$2b$12$ornekHashOgr1',     'Ali Yılmaz',         'OGRENCI',     '230706001', 'Yazılım Mühendisliği'),
- ('ogrenci2@maltepe.edu.tr',   '$2b$12$ornekHashOgr2',     'Ayşe Demir',         'OGRENCI',     '230706002', 'Yazılım Mühendisliği'),
- ('ogrenci3@maltepe.edu.tr',   '$2b$12$ornekHashOgr3',     'Mehmet Kaya',        'OGRENCI',     '230706003', 'Yazılım Mühendisliği');
+ ('230706001@maltepe.edu.tr', '$2b$12$ornekHashOgr1',     'Ali Yılmaz',         'OGRENCI',     '230706001', 'Yazılım Mühendisliği'),
+ ('230706002@maltepe.edu.tr', '$2b$12$ornekHashOgr2',     'Ayşe Demir',         'OGRENCI',     '230706002', 'Yazılım Mühendisliği'),
+ ('230706003@maltepe.edu.tr', '$2b$12$ornekHashOgr3',     'Mehmet Kaya',        'OGRENCI',     '230706003', 'Yazılım Mühendisliği');
 
 INSERT INTO danisman_atamasi(ogrenci_id, danisman_id, donem) VALUES (3,1,'2026-GUZ'),(4,1,'2026-GUZ'),(5,1,'2026-GUZ');
 
