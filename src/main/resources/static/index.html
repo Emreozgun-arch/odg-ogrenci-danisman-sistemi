@@ -3,117 +3,469 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ODG Paneli</title>
+<title>ODG · Öğrenci–Danışman Görüşme ve Proje Takip Sistemi</title>
 <style>
   :root {
     --bg: #f5f6f8; --card: #ffffff; --text: #1d2330; --muted: #6b7385; --line: #e3e6ec;
-    --accent: #2f5bd3; --ok: #1f8a4c; --ok-bg: #e3f4ea; --bad: #c0392b; --bad-bg: #fbe7e5;
+    --accent: #2f5bd3; --accent-text: #fff; --ok: #1f8a4c; --ok-bg: #e3f4ea; --bad: #c0392b; --bad-bg: #fbe7e5;
     --wait: #a86a00; --wait-bg: #fdf1dc; --info-bg: #e7edfb;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #14171d; --card: #1c2028; --text: #e6e9ef; --muted: #98a0b3; --line: #2c323d;
-      --accent: #7c9cf0; --ok: #5fd08f; --ok-bg: #173826; --bad: #f08a7e; --bad-bg: #42201c;
+      --accent: #7c9cf0; --accent-text: #10131a; --ok: #5fd08f; --ok-bg: #173826; --bad: #f08a7e; --bad-bg: #42201c;
       --wait: #f0c06a; --wait-bg: #3d2f12; --info-bg: #1f2a45; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 24px 16px 8px; max-width: 1100px; margin: 0 auto; }
-  h1 { margin: 0; font-size: 1.5rem; }
-  header p { margin: 4px 0 0; color: var(--muted); }
-  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: 2fr 1fr; }
-  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
-  .wide { grid-column: 1 / -1; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header.top { background: var(--card); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  .brand { font-weight: 700; font-size: 1.05rem; }
+  .brand small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
+  .spacer { flex: 1; }
+  nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 16px 0; }
+  nav.tabs button { background: transparent; color: var(--muted); border: 1px solid transparent; }
+  nav.tabs button.on { background: var(--card); color: var(--text); border-color: var(--line); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; min-width: 0; }
   h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  h3 { margin: 16px 0 8px; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: .78rem; }
+  .scroll { overflow-x: auto; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+  .ONAYLANDI, .TAMAMLANDI, .KABUL, .AKTIF, .UP { background: var(--ok-bg); color: var(--ok); }
+  .REDDEDILDI, .IPTAL, .GELMEDI, .REVIZYON, .GEC { background: var(--bad-bg); color: var(--bad); }
+  .BEKLEMEDE, .INCELENIYOR, .ONAY_BEKLIYOR { background: var(--wait-bg); color: var(--wait); }
+  .OGRENCI, .DANISMAN, .KOORDINATOR, .YONETICI { background: var(--info-bg); color: var(--accent); }
+  button, .btn { font: inherit; font-size: .88rem; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; display: inline-block; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.sm { padding: 4px 9px; font-size: .8rem; }
+  input, select, textarea { font: inherit; font-size: .9rem; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); width: 100%; }
+  textarea { min-height: 70px; resize: vertical; }
+  label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+  .form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+  .form .full { grid-column: 1 / -1; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .bar { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .inline { background: var(--bg); border-radius: 10px; padding: 12px; margin-top: 8px; }
+  .item { border-top: 1px solid var(--line); padding: 12px 0; }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .note { background: var(--info-bg); border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: .88rem; }
+  #login { max-width: 420px; margin: 8vh auto; }
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .demo button { text-align: left; font-size: .8rem; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: 92vw; padding: 10px 16px; border-radius: 10px;
+    font-size: .9rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: none; z-index: 10; }
+  #toast.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  #toast.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .count { background: var(--bad); color: #fff; border-radius: 999px; font-size: .7rem; padding: 1px 6px; margin-left: 4px; }
+  .unread { font-weight: 600; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
   .stat { background: var(--bg); border-radius: 10px; padding: 12px; }
-  .stat .k { font-size: .8rem; color: var(--muted); }
-  .stat .v { font-size: 1.3rem; font-weight: 600; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 500; font-size: .8rem; }
-  .scroll { overflow-x: auto; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
-  .ONAYLANDI, .UP, .TAMAMLANDI { background: var(--ok-bg); color: var(--ok); }
-  .REDDEDILDI, .IPTAL, .DOWN, .GELMEDI { background: var(--bad-bg); color: var(--bad); }
-  .BEKLEMEDE { background: var(--wait-bg); color: var(--wait); }
-  .OGRENCI, .DANISMAN, .KOORDINATOR, .YONETICI { background: var(--info-bg); color: var(--accent); }
-  .bar { height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
-  .bar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .6s; }
-  .muted { color: var(--muted); font-size: .85rem; }
-  .err { color: var(--bad); }
-  footer { max-width: 1100px; margin: 0 auto; padding: 8px 16px 24px; color: var(--muted); font-size: .8rem; }
-  code { font-size: .8rem; }
+  .stat .k { font-size: .78rem; color: var(--muted); }
+  .stat .v { font-size: 1.25rem; font-weight: 600; margin-top: 2px; }
+  footer { color: var(--muted); font-size: .78rem; padding: 8px 0 24px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Öğrenci–Danışman Görüşme ve Proje Takip Sistemi</h1>
-  <p>SE 342 · Sprint 4 · Veriler canlı olarak PostgreSQL <code>odg_db</code> veritabanından okunuyor.</p>
-</header>
 
-<main>
-  <section class="card wide">
-    <h2>Veritabanı bağlantısı</h2>
-    <div class="stats" id="db"><span class="muted">Yükleniyor…</span></div>
-  </section>
+<section id="login" class="card" hidden>
+  <h2>Giriş</h2>
+  <p class="muted">Öğrenci–Danışman Görüşme ve Proje Takip Sistemi (SE 342)</p>
+  <form id="loginForm" class="form" style="grid-template-columns:1fr">
+    <div><label for="email">Kurumsal e-posta</label><input id="email" type="email" autocomplete="username" placeholder="ad@maltepe.edu.tr" required></div>
+    <div><label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Giriş yap</button>
+  </form>
+  <h3>Demo hesapları <span class="muted">(şifre: Odg2026!)</span></h3>
+  <div class="demo" id="demo"></div>
+</section>
 
-  <section class="card">
-    <h2>Kullanıcılar</h2>
-    <div class="scroll"><table id="users"></table></div>
-  </section>
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <div class="brand">ODG <small>Öğrenci–Danışman Görüşme ve Proje Takip</small></div>
+    <div class="spacer"></div>
+    <span id="who"></span>
+    <button id="logout" class="sm">Çıkış</button>
+  </div></header>
+  <div class="wrap">
+    <nav class="tabs" id="tabs"></nav>
+    <main id="view"></main>
+    <footer>SE 342 Yazılım Doğrulama ve Test · Spring Boot + PostgreSQL <code>odg_db</code></footer>
+  </div>
+</div>
 
-  <section class="card">
-    <h2>Proje ilerlemesi</h2>
-    <div id="progress"><span class="muted">Yükleniyor…</span></div>
-  </section>
-
-  <section class="card wide">
-    <h2>Randevular</h2>
-    <div class="scroll"><table id="appts"></table></div>
-    <p class="muted">Aynı slot için bir talep onaylanınca diğer bekleyen talep veritabanı trigger'ı tarafından otomatik reddedilir (BR-04).</p>
-  </section>
-</main>
-
-<footer>Veri kaynakları: <code>/api/health/db</code> · <code>/api/kullanicilar</code> · <code>/api/randevular</code> · <code>/api/projeler/ilerleme</code></footer>
+<div id="toast" role="status"></div>
 
 <script>
-const esc = s => String(s ?? '—').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const badge = v => `<span class="badge ${esc(v)}">${esc(v)}</span>`;
-const get = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-const fail = (id, e) => document.getElementById(id).innerHTML = `<span class="err">Veri alınamadı (${esc(e.message)})</span>`;
+// ------------------------------------------------------------------ yardımcılar
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tarih = v => v ? new Date(v).toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const gun = v => v ? new Date(v).toLocaleDateString('tr-TR') : '';
+const saat = v => v ? new Date(v).toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) : '';
+const badge = (v, metin) => `<span class="badge ${esc(v)}">${esc(metin ?? v)}</span>`;
+const DURUM = {BEKLEMEDE:'Beklemede', ONAYLANDI:'Onaylandı', REDDEDILDI:'Reddedildi', IPTAL:'İptal', TAMAMLANDI:'Tamamlandı', GELMEDI:'Gelmedi',
+  INCELENIYOR:'İnceleniyor', KABUL:'Kabul', REVIZYON:'Revizyon', AKTIF:'Aktif', ONAY_BEKLIYOR:'Onay bekliyor',
+  OGRENCI:'Öğrenci', DANISMAN:'Danışman', KOORDINATOR:'Koordinatör', YONETICI:'Yönetici'};
+const d = v => badge(v, DURUM[v] || v);
+const boyut = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB';
 
-get('/api/health/db').then(d => {
-  document.getElementById('db').innerHTML = [
-    ['Durum', badge(d.status)], ['Veritabanı', esc(d.database)],
-    ['PostgreSQL', esc(d.postgres)], ['Tablo sayısı', esc(d.tabloSayisi)]
-  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-}).catch(e => document.getElementById('db').innerHTML =
-  `<div class="stat"><div class="k">Durum</div><div class="v">${badge('DOWN')}</div></div>`);
+let toastZaman;
+function toast(mesaj, iyi = true) {
+  const t = $('#toast'); t.textContent = mesaj; t.className = iyi ? 'ok' : 'bad';
+  clearTimeout(toastZaman); toastZaman = setTimeout(() => t.className = '', 4500);
+}
 
-get('/api/kullanicilar').then(list => {
-  document.getElementById('users').innerHTML =
-    '<tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Öğrenci No</th></tr>' +
-    list.map(u => `<tr><td>${esc(u.adSoyad)}</td><td>${esc(u.email)}</td><td>${badge(u.rol)}</td><td>${esc(u.ogrenciNo)}</td></tr>`).join('');
-}).catch(e => fail('users', e));
+async function api(yol, secenek = {}) {
+  const ayar = { credentials: 'same-origin', ...secenek };
+  if (secenek.json !== undefined) {
+    ayar.method = ayar.method || 'POST';
+    ayar.headers = { 'Content-Type': 'application/json' };
+    ayar.body = JSON.stringify(secenek.json);
+  }
+  const r = await fetch('/api' + yol, ayar);
+  if (r.status === 401 && !yol.startsWith('/auth/giris')) { girisGoster(); throw new Error('Oturum açmanız gerekiyor'); }
+  const metin = await r.text();
+  const veri = metin ? JSON.parse(metin) : null;
+  if (!r.ok) throw new Error(veri?.hata || ('Hata ' + r.status));
+  return veri;
+}
 
-get('/api/randevular').then(list => {
-  const fmt = t => new Date(t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
-  list.sort((a, b) => a.id - b.id);
-  document.getElementById('appts').innerHTML =
-    '<tr><th>#</th><th>Öğrenci</th><th>Konu</th><th>Tarih</th><th>Yer</th><th>Durum</th></tr>' +
-    list.map(r => `<tr><td>${r.id}</td><td>${esc(r.ogrenci)}</td><td>${esc(r.konu)}</td><td>${fmt(r.baslangic)}</td><td>${esc(r.yer)}</td><td>${badge(r.durum)}</td></tr>`).join('');
-}).catch(e => fail('appts', e));
+/** Form gönderimlerini ve düğme işlemlerini tek yerden yönetir: hata mesajını gösterir, başarıda ekranı yeniler. */
+async function islem(fn, basari) {
+  try { await fn(); if (basari) toast(basari); await ciz(); await bildirimSay(); }
+  catch (e) { toast(e.message, false); }
+}
 
-get('/api/projeler/ilerleme').then(list => {
-  document.getElementById('progress').innerHTML = list.map(p => `
-    <div style="margin-bottom:14px">
-      <strong>${esc(p.baslik)}</strong>
-      <div class="bar"><div style="width:0" data-w="${Number(p.ilerlemeYuzde)}"></div></div>
-      <span class="muted">%${esc(p.ilerlemeYuzde)} · ${esc(p.tamamlanan)} / ${esc(p.asamaSayisi)} aşama tamamlandı</span>
-    </div>`).join('') || '<span class="muted">Proje yok</span>';
-  requestAnimationFrame(() => document.querySelectorAll('.bar > div').forEach(b => b.style.width = b.dataset.w + '%'));
-}).catch(e => fail('progress', e));
+const formVeri = f => Object.fromEntries(new FormData(f).entries());
+
+// ------------------------------------------------------------------ oturum
+let ben = null, sekme = null;
+
+const DEMO = [
+  ['230706001@maltepe.edu.tr', 'Ali Yılmaz', 'Öğrenci (projeli)'],
+  ['230706003@maltepe.edu.tr', 'Mehmet Kaya', 'Öğrenci (projesiz)'],
+  ['emreolca@maltepe.edu.tr', 'Emre Olca', 'Danışman'],
+  ['koordinator@maltepe.edu.tr', 'Koordinatör', 'Koordinatör'],
+];
+$('#demo').innerHTML = DEMO.map(([e, ad, rol]) => `<button type="button" data-email="${e}">${esc(ad)}<br><span class="muted">${esc(rol)}</span></button>`).join('');
+$('#demo').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#email').value = b.dataset.email; $('#sifre').value = 'Odg2026!'; $('#sifre').focus(); };
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    ben = await api('/auth/giris', { json: { email: $('#email').value, sifre: $('#sifre').value } });
+    $('#sifre').value = '';
+    uygulamaGoster();
+  } catch (err) { toast(err.message, false); }
+};
+$('#logout').onclick = async () => { await api('/auth/cikis', { method: 'POST' }).catch(() => {}); ben = null; girisGoster(); };
+
+function girisGoster() { $('#app').hidden = true; $('#login').hidden = false; }
+
+const SEKMELER = {
+  OGRENCI: [['slotlar', 'Randevu al'], ['randevular', 'Randevularım'], ['projem', 'Projem'], ['bildirimler', 'Bildirimler']],
+  DANISMAN: [['talepler', 'Randevu talepleri'], ['slotlarim', 'Müsaitlik slotlarım'], ['projeler', 'Projeler'], ['rapor', 'Rapor'], ['bildirimler', 'Bildirimler']],
+  KOORDINATOR: [['atamalar', 'Danışman atama'], ['rapor', 'Rapor'], ['projeler', 'Projeler'], ['tumRandevular', 'Randevular'], ['sistem', 'Sistem'], ['bildirimler', 'Bildirimler']],
+};
+SEKMELER.YONETICI = SEKMELER.KOORDINATOR;
+
+function uygulamaGoster() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#who').innerHTML = `${esc(ben.adSoyad)} ${d(ben.rol)}`;
+  sekme = SEKMELER[ben.rol][0][0];
+  sekmeleriCiz(); ciz(); bildirimSay();
+}
+
+let okunmamis = 0;
+function sekmeleriCiz() {
+  $('#tabs').innerHTML = SEKMELER[ben.rol].map(([k, ad]) =>
+    `<button data-k="${k}" class="${k === sekme ? 'on' : ''}">${esc(ad)}${k === 'bildirimler' && okunmamis ? `<span class="count">${okunmamis}</span>` : ''}</button>`).join('');
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sekme = b.dataset.k; sekmeleriCiz(); ciz(); };
+
+async function bildirimSay() {
+  try { okunmamis = (await api('/bildirimler')).filter(b => !b.okundu).length; sekmeleriCiz(); } catch { /* yoksay */ }
+}
+
+async function ciz() {
+  const v = $('#view');
+  try { v.innerHTML = await EKRANLAR[sekme](); baglan(v); }
+  catch (e) { v.innerHTML = `<div class="card"><span class="muted">${esc(e.message)}</span></div>`; }
+}
+
+// Her ekran HTML döner; etkileşimler data-a="eylem" öznitelikleriyle bağlanır.
+const EYLEMLER = {};
+function baglan(kok) {
+  kok.querySelectorAll('[data-a]').forEach(el => {
+    const olay = el.tagName === 'FORM' ? 'submit' : 'click';
+    el.addEventListener(olay, e => { if (olay === 'submit') e.preventDefault(); EYLEMLER[el.dataset.a](el, e); });
+  });
+}
+const ac = id => { const el = document.getElementById(id); if (el) el.hidden = !el.hidden; };
+
+// ------------------------------------------------------------------ ortak: randevu listesi
+function randevuSatiri(r) {
+  const ogrenci = ben.rol === 'OGRENCI';
+  const danisman = ben.rol === 'DANISMAN';
+  const id = r.id;
+  let butonlar = '';
+  if (danisman && r.durum === 'BEKLEMEDE') butonlar += `<button class="sm primary" data-a="onayla" data-id="${id}">Onayla</button>
+      <button class="sm" data-a="ac" data-hedef="red${id}">Reddet</button>`;
+  if ((danisman || ogrenci) && ['BEKLEMEDE', 'ONAYLANDI'].includes(r.durum)) butonlar += ` <button class="sm danger" data-a="ac" data-hedef="iptal${id}">İptal et</button>`;
+  if (danisman && r.durum === 'ONAYLANDI') butonlar += ` <button class="sm" data-a="sonuc" data-id="${id}" data-durum="TAMAMLANDI">Görüşme yapıldı</button>
+      <button class="sm" data-a="sonuc" data-id="${id}" data-durum="GELMEDI">Gelmedi</button>`;
+  if (danisman && r.durum === 'TAMAMLANDI' && !r.not_id) butonlar += ` <button class="sm primary" data-a="ac" data-hedef="not${id}">Not ekle</button>`;
+
+  const not = r.not_id ? `<div class="note"><b>Görüşme notu:</b> ${esc(r.not_metin)}
+      ${r.aksiyonlar.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + r.aksiyonlar.map(a =>
+        `<li>${a.tamamlandi ? '<s>' : ''}${esc(a.aciklama)}${a.tamamlandi ? '</s>' : ''} <span class="muted">${a.son_tarih ? 'son: ' + gun(a.son_tarih) : ''}</span>
+         ${a.tamamlandi ? badge('TAMAMLANDI', 'tamam') : `<button class="sm" data-a="aksiyon" data-id="${a.id}">Tamamlandı</button>`}</li>`).join('') + '</ul>' : ''}</div>` : '';
+
+  return `<div class="item">
+    <div class="row"><b>${esc(r.konu)}</b> ${d(r.durum)}</div>
+    <div class="muted">${tarih(r.baslangic)}–${saat(r.bitis)} · ${esc(r.yer)}${r.online ? ' (online)' : ''} ·
+      ${ogrenci ? 'Danışman: ' + esc(r.danisman) : 'Öğrenci: ' + esc(r.ogrenci) + ' (' + esc(r.ogrenci_no) + ')'}</div>
+    ${r.aciklama ? `<div style="margin-top:4px">${esc(r.aciklama)}</div>` : ''}
+    ${r.red_gerekcesi ? `<div class="muted">Red gerekçesi: ${esc(r.red_gerekcesi)}</div>` : ''}
+    ${r.iptal_gerekcesi ? `<div class="muted">İptal gerekçesi: ${esc(r.iptal_gerekcesi)}</div>` : ''}
+    ${not}
+    ${butonlar ? `<div class="row" style="margin-top:8px">${butonlar}</div>` : ''}
+    <form class="inline form" id="red${id}" hidden data-a="reddet" data-id="${id}">
+      <div class="full"><label>Red gerekçesi (zorunlu)</label><input name="gerekce" required></div><button class="danger">Reddet</button></form>
+    <form class="inline form" id="iptal${id}" hidden data-a="iptal" data-id="${id}">
+      <div class="full"><label>İptal gerekçesi (zorunlu)</label><input name="gerekce" required></div><button class="danger">İptal et</button></form>
+    <form class="inline form" id="not${id}" hidden data-a="not" data-id="${id}">
+      <div class="full"><label>Görüşme notu</label><textarea name="metin" required></textarea></div>
+      <div><label>Aksiyon maddesi</label><input name="a1"></div><div><label>Son tarih</label><input name="t1" type="date"></div>
+      <div><label>Aksiyon maddesi</label><input name="a2"></div><div><label>Son tarih</label><input name="t2" type="date"></div>
+      <button class="primary">Notu kaydet</button></form>
+  </div>`;
+}
+
+function randevuFiltresi(durum, bas, bit) {
+  return `<form class="form" data-a="filtre" style="margin-bottom:12px">
+    <div><label>Durum</label><select name="durum"><option value="">Tümü</option>${['BEKLEMEDE','ONAYLANDI','TAMAMLANDI','REDDEDILDI','IPTAL','GELMEDI']
+      .map(x => `<option value="${x}" ${x === durum ? 'selected' : ''}>${DURUM[x]}</option>`).join('')}</select></div>
+    <div><label>Başlangıç</label><input type="date" name="baslangic" value="${esc(bas)}"></div>
+    <div><label>Bitiş</label><input type="date" name="bitis" value="${esc(bit)}"></div>
+    <button>Filtrele</button></form>`;
+}
+let filtre = { durum: '', baslangic: '', bitis: '' };
+async function randevuListesi(baslik) {
+  const q = new URLSearchParams(Object.entries(filtre).filter(([, v]) => v)).toString();
+  const liste = await api('/randevular' + (q ? '?' + q : ''));
+  return `<section class="card"><h2>${baslik}</h2>${randevuFiltresi(filtre.durum, filtre.baslangic, filtre.bitis)}
+    ${liste.length ? liste.map(randevuSatiri).join('') : '<p class="muted">Kayıt yok.</p>'}</section>`;
+}
+
+Object.assign(EYLEMLER, {
+  ac: el => ac(el.dataset.hedef),
+  filtre: f => { filtre = formVeri(f); ciz(); },
+  onayla: el => islem(() => api(`/randevular/${el.dataset.id}/onayla`, { method: 'POST' }), 'Randevu onaylandı'),
+  reddet: f => islem(() => api(`/randevular/${f.dataset.id}/reddet`, { json: formVeri(f) }), 'Talep reddedildi'),
+  iptal: f => islem(() => api(`/randevular/${f.dataset.id}/iptal`, { json: formVeri(f) }), 'Randevu iptal edildi'),
+  sonuc: el => islem(() => api(`/randevular/${el.dataset.id}/sonuc?durum=${el.dataset.durum}`, { method: 'POST' }), 'Randevu güncellendi'),
+  not: f => {
+    const v = formVeri(f);
+    const aksiyonlar = [[v.a1, v.t1], [v.a2, v.t2]].filter(([a]) => a && a.trim()).map(([a, t]) => ({ aciklama: a, sonTarih: t || null }));
+    islem(() => api(`/randevular/${f.dataset.id}/not`, { json: { metin: v.metin, aksiyonlar } }), 'Not kaydedildi');
+  },
+  aksiyon: el => islem(() => api(`/aksiyonlar/${el.dataset.id}/tamamla`, { method: 'POST' }), 'Aksiyon tamamlandı'),
+});
+
+// ------------------------------------------------------------------ ortak: projeler
+function projeKarti(p) {
+  const ogrenci = ben.rol === 'OGRENCI', danisman = ben.rol === 'DANISMAN';
+  const asamalar = p.asamalar.map(a => {
+    const son = a.teslimler[0];
+    const teslimEdilebilir = ogrenci && p.durum === 'AKTIF' && (!son || son.karar === 'REVIZYON');
+    return `<div class="item">
+      <div class="row"><b>${a.sira}. ${esc(a.baslik)}</b> ${a.tamamlandi ? d('TAMAMLANDI') : ''}
+        <span class="muted">Son tarih: ${tarih(a.son_tarih)}</span></div>
+      ${a.teslimler.length ? `<div class="scroll"><table><tr><th>Dosya</th><th>Tarih</th><th>Yükleyen</th><th>Durum</th><th>Geri bildirim</th><th></th></tr>
+        ${a.teslimler.map(t => `<tr><td><a href="/api/teslimler/${t.id}/dosya">${esc(t.dosya_adi)}</a> <span class="muted">${boyut(t.dosya_boyut)}</span></td>
+          <td>${tarih(t.teslim_tarihi)} ${t.gec ? badge('GEC', 'Geç') : ''}</td><td>${esc(t.yukleyen)}</td><td>${d(t.karar)}</td>
+          <td>${esc(t.geri_bildirim)}</td>
+          <td>${danisman && t.karar === 'INCELENIYOR' ? `<button class="sm" data-a="ac" data-hedef="deg${t.id}">Değerlendir</button>` : ''}</td></tr>
+          ${danisman && t.karar === 'INCELENIYOR' ? `<tr id="deg${t.id}" hidden><td colspan="6"><form class="inline form" data-a="degerlendir" data-id="${t.id}">
+            <div class="full"><label>Geri bildirim (revizyon için zorunlu)</label><textarea name="geriBildirim"></textarea></div>
+            <button class="primary" name="karar" value="KABUL">Kabul et</button><button class="danger" name="karar" value="REVIZYON">Revizyon iste</button>
+          </form></td></tr>` : ''}`).join('')}</table></div>` : '<div class="muted">Henüz teslim yok.</div>'}
+      ${teslimEdilebilir ? `<form class="inline form" data-a="teslim" data-id="${a.id}">
+        <div class="full"><label>${son ? 'Revize edilmiş dosya' : 'Dosya'} (pdf, docx, zip · en fazla 20 MB)</label>
+        <input type="file" name="dosya" accept=".pdf,.docx,.zip" required></div><button class="primary">Teslim et</button></form>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<section class="card">
+    <div class="row"><h2 style="margin:0">${esc(p.baslik)}</h2> ${d(p.durum)} <span class="spacer"></span>
+      ${danisman && p.durum === 'ONAY_BEKLIYOR' ? `<button class="primary sm" data-a="projeOnayla" data-id="${p.id}">Projeyi onayla</button>` : ''}</div>
+    <p class="muted">${esc(p.aciklama)} · Dönem ${esc(p.donem)} · Danışman: ${esc(p.danisman)}<br>
+      Ekip: ${p.uyeler.map(u => esc(u.ad_soyad) + ' (' + esc(u.ogrenci_no) + ')').join(', ')}</p>
+    <div class="row"><span class="muted">İlerleme</span><b>%${p.ilerleme_yuzde}</b></div>
+    <div class="bar"><div style="width:${p.ilerleme_yuzde}%"></div></div>
+    <h3>Aşamalar</h3>
+    ${asamalar || '<p class="muted">Henüz aşama tanımlanmadı.</p>'}
+    ${danisman && p.durum === 'AKTIF' ? `<form class="inline form" data-a="asamaEkle" data-id="${p.id}">
+      <div><label>Yeni aşama</label><input name="baslik" required placeholder="ör. Test raporu"></div>
+      <div><label>Son teslim</label><input name="sonTarih" type="datetime-local" required></div><button>Aşama ekle</button></form>` : ''}
+  </section>`;
+}
+
+Object.assign(EYLEMLER, {
+  projeOnayla: el => islem(() => api(`/projeler/${el.dataset.id}/onayla`, { method: 'POST' }), 'Proje aktif'),
+  asamaEkle: f => islem(() => api(`/projeler/${f.dataset.id}/asamalar`, { json: formVeri(f) }), 'Aşama eklendi'),
+  teslim: f => islem(async () => {
+    const r = await api(`/asamalar/${f.dataset.id}/teslim`, { method: 'POST', body: new FormData(f) });
+    if (r.gec) toast('Teslim alındı (son tarihten sonra: GEÇ)', false);
+  }, 'Teslim alındı'),
+  degerlendir: (f, e) => {
+    const karar = e.submitter?.value;
+    islem(() => api(`/teslimler/${f.dataset.id}/degerlendir`, { json: { karar, geriBildirim: f.geriBildirim.value } }),
+      karar === 'KABUL' ? 'Teslim kabul edildi' : 'Revizyon istendi');
+  },
+});
+
+// ------------------------------------------------------------------ ekranlar
+const EKRANLAR = {
+  // ---- öğrenci
+  async slotlar() {
+    const slotlar = await api('/slotlar');
+    return `<section class="card"><h2>Danışmanımın müsait saatleri</h2>
+      <p class="muted">Talep görüşmeden en az 24 saat önce yapılmalıdır (BR-02); aynı anda en fazla 2 bekleyen talebiniz olabilir (BR-05).</p>
+      ${slotlar.length ? `<div class="scroll"><table><tr><th>Tarih</th><th>Saat</th><th>Yer</th><th></th></tr>
+        ${slotlar.map(s => `<tr><td>${gun(s.baslangic)}</td><td>${saat(s.baslangic)}–${saat(s.bitis)}</td>
+          <td>${esc(s.yer)}${s.online ? ' (online)' : ''}</td>
+          <td>${s.talebim_var ? '<span class="muted">Talebiniz var</span>' : !s.talep_edilebilir ? '<span class="muted">24 saatten az kaldı</span>'
+              : `<button class="sm primary" data-a="ac" data-hedef="talep${s.id}">Talep et</button>`}</td></tr>
+          <tr id="talep${s.id}" hidden><td colspan="4"><form class="inline form" data-a="talep" data-id="${s.id}">
+            <div><label>Konu (zorunlu, en fazla 150)</label><input name="konu" maxlength="150" required></div>
+            <div><label>Açıklama</label><input name="aciklama"></div><button class="primary">Talebi gönder</button></form></td></tr>`).join('')}
+        </table></div>` : '<p class="muted">Şu anda müsait slot yok.</p>'}</section>`;
+  },
+  randevular: () => randevuListesi('Randevularım'),
+  async projem() {
+    const projeler = await api('/projeler');
+    if (projeler.length) return projeler.map(projeKarti).join('');
+    return `<section class="card"><h2>Proje oluştur</h2>
+      <p class="muted">Proje danışman onayından sonra aktif olur. Ekip en fazla 2 kişidir ve ekip arkadaşınız aynı danışmana bağlı olmalıdır (BR-06).</p>
+      <form class="form" data-a="projeOlustur">
+        <div class="full"><label>Başlık (zorunlu)</label><input name="baslik" maxlength="200" required></div>
+        <div class="full"><label>Açıklama</label><textarea name="aciklama"></textarea></div>
+        <div><label>Ekip arkadaşının öğrenci no (isteğe bağlı)</label><input name="ekipArkadasiNo" placeholder="2307060xx"></div>
+        <button class="primary">Projeyi oluştur</button></form></section>`;
+  },
+
+  // ---- danışman
+  talepler: () => randevuListesi('Randevu talepleri ve görüşmeler'),
+  async slotlarim() {
+    const slotlar = await api('/slotlar');
+    return `<section class="card"><h2>Yeni müsaitlik slotu</h2>
+      <p class="muted">Süre 15–60 dakika olmalı ve slotlar çakışmamalıdır (BR-09). Tekrar sayısı ile aynı saat her hafta açılır.</p>
+      <form class="form" data-a="slotEkle">
+        <div><label>Başlangıç</label><input type="datetime-local" name="baslangic" required></div>
+        <div><label>Süre</label><select name="sure"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div>
+        <div><label>Yer / bağlantı</label><input name="yer" required placeholder="B Blok 312 veya Teams linki"></div>
+        <div><label>Tekrar (hafta)</label><input type="number" name="haftaSayisi" min="1" max="16" value="1"></div>
+        <div><label><input type="checkbox" name="online" style="width:auto"> Online</label></div>
+        <button class="primary">Slot aç</button></form></section>
+      <section class="card"><h2>Slotlarım</h2>
+      ${slotlar.length ? `<div class="scroll"><table><tr><th>Tarih</th><th>Saat</th><th>Yer</th><th>Durum</th><th></th></tr>
+        ${slotlar.map(s => `<tr><td>${gun(s.baslangic)}</td><td>${saat(s.baslangic)}–${saat(s.bitis)}</td><td>${esc(s.yer)}${s.online ? ' (online)' : ''}</td>
+          <td>${s.onayli_ogrenci ? badge('ONAYLANDI', 'Dolu: ' + s.onayli_ogrenci) : s.bekleyen > 0 ? badge('BEKLEMEDE', s.bekleyen + ' bekleyen talep') : '<span class="muted">Boş</span>'}</td>
+          <td>${!s.onayli_ogrenci && s.bekleyen == 0 ? `<button class="sm danger" data-a="slotSil" data-id="${s.id}">Sil</button>` : ''}</td></tr>`).join('')}
+        </table></div>` : '<p class="muted">Slot yok.</p>'}</section>`;
+  },
+  async projeler() {
+    const projeler = await api('/projeler');
+    return projeler.length ? projeler.map(projeKarti).join('') : '<section class="card"><p class="muted">Proje yok.</p></section>';
+  },
+  async rapor() {
+    const q = new URLSearchParams(Object.entries(raporFiltre).filter(([, v]) => v)).toString();
+    const [r, kisiler] = await Promise.all([api('/rapor' + (q ? '?' + q : '')), ben.rol === 'DANISMAN' ? [] : api('/kullanicilar')]);
+    const danismanlar = kisiler.filter(k => k.rol === 'DANISMAN');
+    return `<section class="card"><h2>Görüşme raporu</h2>
+      <form class="form" data-a="raporFiltre" style="margin-bottom:12px">
+        <div><label>Başlangıç</label><input type="date" name="baslangic" value="${esc(raporFiltre.baslangic)}"></div>
+        <div><label>Bitiş</label><input type="date" name="bitis" value="${esc(raporFiltre.bitis)}"></div>
+        ${danismanlar.length ? `<div><label>Danışman</label><select name="danismanId"><option value="">Tümü</option>
+          ${danismanlar.map(k => `<option value="${k.id}" ${String(k.id) === raporFiltre.danismanId ? 'selected' : ''}>${esc(k.adSoyad)}</option>`).join('')}</select></div>` : ''}
+        <button>Uygula</button><a class="btn" href="/api/rapor.csv${q ? '?' + q : ''}">Excel (CSV) indir</a></form>
+      <div class="scroll"><table><tr><th>Danışman</th><th>Toplam talep</th><th>Bekleyen</th><th>Onaylı</th><th>Tamamlanan</th><th>Reddedilen</th><th>İptal</th><th>Gelmedi</th><th>İptal oranı</th></tr>
+      ${r.gorusmeler.map(g => `<tr><td>${esc(g.danisman)}</td><td>${g.toplam_talep}</td><td>${g.bekleyen}</td><td>${g.onayli}</td><td>${g.tamamlanan}</td>
+        <td>${g.reddedilen}</td><td>${g.iptal}</td><td>${g.gelmedi}</td><td>%${g.iptal_orani}</td></tr>`).join('')}</table></div></section>
+      <section class="card"><h2>Proje ilerlemesi</h2><div class="scroll"><table><tr><th>Proje</th><th>Durum</th><th>Danışman</th><th>Aşama</th><th>İlerleme</th></tr>
+      ${r.projeler.map(p => `<tr><td>${esc(p.baslik)}</td><td>${d(p.durum)}</td><td>${esc(p.danisman)}</td><td>${p.tamamlanan}/${p.asama_sayisi}</td>
+        <td style="min-width:120px"><div class="bar"><div style="width:${p.ilerleme_yuzde}%"></div></div>%${p.ilerleme_yuzde}</td></tr>`).join('')}</table></div></section>`;
+  },
+
+  // ---- koordinatör
+  async atamalar() {
+    const [atamalar, kisiler] = await Promise.all([api('/atamalar'), api('/kullanicilar')]);
+    const secenek = rol => kisiler.filter(k => k.rol === rol).map(k => `<option value="${k.id}">${esc(k.adSoyad)}${k.ogrenciNo ? ' (' + esc(k.ogrenciNo) + ')' : ''}</option>`).join('');
+    return `<section class="card"><h2>Öğrenciye danışman ata</h2>
+      <p class="muted">Bir öğrencinin bir dönemde tek aktif danışmanı olur (BR-01). Değiştirmek için önce mevcut atamayı pasif yapın.</p>
+      <form class="form" data-a="ata">
+        <div><label>Öğrenci</label><select name="ogrenciId">${secenek('OGRENCI')}</select></div>
+        <div><label>Danışman</label><select name="danismanId">${secenek('DANISMAN')}</select></div>
+        <div><label>Dönem</label><input name="donem" value="2026-GUZ"></div><button class="primary">Ata</button></form></section>
+      <section class="card"><h2>Atamalar</h2><div class="scroll"><table><tr><th>Öğrenci</th><th>Danışman</th><th>Dönem</th><th>Durum</th><th></th></tr>
+      ${atamalar.map(a => `<tr><td>${esc(a.ogrenci)} <span class="muted">${esc(a.ogrenci_no)}</span></td><td>${esc(a.danisman)}</td><td>${esc(a.donem)}</td>
+        <td>${a.aktif ? badge('AKTIF', 'Aktif') : '<span class="muted">Pasif</span>'}</td>
+        <td>${a.aktif ? `<button class="sm danger" data-a="pasif" data-id="${a.id}">Pasif yap</button>` : ''}</td></tr>`).join('')}</table></div></section>`;
+  },
+  tumRandevular: () => randevuListesi('Tüm randevular'),
+  async sistem() {
+    const h = await api('/health/db');
+    return `<section class="card"><h2>Veritabanı bağlantısı</h2><div class="stats">
+      <div class="stat"><div class="k">Durum</div><div class="v">${badge(h.status)}</div></div>
+      <div class="stat"><div class="k">Veritabanı</div><div class="v">${esc(h.database)}</div></div>
+      <div class="stat"><div class="k">PostgreSQL</div><div class="v">${esc(h.postgres)}</div></div>
+      <div class="stat"><div class="k">Tablo sayısı</div><div class="v">${h.tabloSayisi}</div></div></div></section>`;
+  },
+
+  // ---- herkes
+  async bildirimler() {
+    const liste = await api('/bildirimler');
+    return `<section class="card"><div class="row"><h2 style="margin:0">Bildirimler</h2><span class="spacer"></span>
+      ${liste.some(b => !b.okundu) ? '<button class="sm" data-a="hepsiOkundu">Tümünü okundu yap</button>' : ''}</div>
+      ${liste.length ? liste.map(b => `<div class="item ${b.okundu ? '' : 'unread'}"><div class="row">${esc(b.mesaj)}<span class="spacer"></span>
+        ${b.okundu ? '' : `<button class="sm" data-a="okundu" data-id="${b.id}">Okundu</button>`}</div>
+        <div class="muted">${tarih(b.olusturma)} · ${esc(b.tur)}</div></div>`).join('') : '<p class="muted">Bildirim yok.</p>'}</section>`;
+  },
+};
+let raporFiltre = { baslangic: '', bitis: '', danismanId: '' };
+
+Object.assign(EYLEMLER, {
+  talep: f => islem(() => api('/randevular', { json: { slotId: +f.dataset.id, ...formVeri(f) } }), 'Talep gönderildi; danışman onayı bekleniyor'),
+  projeOlustur: f => islem(() => api('/projeler', { json: formVeri(f) }), 'Proje oluşturuldu; danışman onayı bekleniyor'),
+  slotEkle: f => {
+    const v = formVeri(f);
+    const bas = new Date(v.baslangic);
+    const bit = new Date(bas.getTime() + (+v.sure) * 60000);
+    const yerel = t => new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    islem(() => api('/slotlar', { json: { baslangic: v.baslangic, bitis: yerel(bit), yer: v.yer, online: !!v.online, haftaSayisi: +v.haftaSayisi || 1 } }), 'Slot açıldı');
+  },
+  slotSil: el => islem(() => api(`/slotlar/${el.dataset.id}`, { method: 'DELETE' }), 'Slot silindi'),
+  raporFiltre: f => { raporFiltre = formVeri(f); ciz(); },
+  ata: f => islem(() => api('/atamalar', { json: { ...formVeri(f), ogrenciId: +f.ogrenciId.value, danismanId: +f.danismanId.value } }), 'Danışman atandı'),
+  pasif: el => islem(() => api(`/atamalar/${el.dataset.id}/pasif`, { method: 'POST' }), 'Atama pasif yapıldı'),
+  okundu: el => islem(() => api(`/bildirimler/${el.dataset.id}/okundu`, { method: 'POST' })),
+  hepsiOkundu: () => islem(() => api('/bildirimler/okundu', { method: 'POST' })),
+});
+
+// ------------------------------------------------------------------ başlangıç
+api('/auth/ben').then(k => { ben = k; uygulamaGoster(); }).catch(() => girisGoster());
 </script>
 </body>
 </html>
