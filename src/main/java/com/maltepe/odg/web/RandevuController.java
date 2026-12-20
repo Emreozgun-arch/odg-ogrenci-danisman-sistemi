@@ -112,7 +112,7 @@ public class RandevuController {
 
     /** FR-09: geçmiş ve gelecek görüşmeler; tarih aralığı ve duruma göre filtre. Öğrenci sadece kendisini görür. */
     @GetMapping("/randevular")
-    @Transactional(readOnly = true)
+    // salt-okunur değil: erişim audit_log'a yazılır (NFR-03)
     public List<Map<String, Object>> randevular(@RequestParam(required = false) String durum,
                                                 @RequestParam(required = false) LocalDate baslangic,
                                                 @RequestParam(required = false) LocalDate bitis,

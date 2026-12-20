@@ -201,7 +201,7 @@ public class ProjeController {
 
     /** Teslim edilen dosyayı indirir: sadece ekip üyeleri, projenin danışmanı ve koordinatör. */
     @GetMapping("/teslimler/{id}/dosya")
-    @Transactional(readOnly = true)
+    // salt-okunur değil: erişim audit_log'a yazılır (NFR-03)
     public ResponseEntity<Resource> dosyaIndir(@PathVariable int id, HttpSession oturum) throws IOException {
         Kimlik k = Kimlik.gerekli(oturum);
         Map<String, Object> t = teslim(id);
