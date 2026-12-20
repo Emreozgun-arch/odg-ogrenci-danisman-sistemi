@@ -46,6 +46,19 @@ Tablolar `db/schema.sql` ile oluşturulur. Hibernate `ddl-auto=validate` modunda
 
 ## Çalıştırma
 
+### Hızlı yol (Windows): `baslat.bat` dosyasına çift tıklayın
+
+Gerekenler: **Java 21** ([adoptium.net](https://adoptium.net)) ve **PostgreSQL 16** ([postgresql.org](https://www.postgresql.org/download/windows/)). Maven gerekmez; ilk çalıştırmada internetten indirilir.
+
+Script PostgreSQL kullanıcı adını (varsayılan `postgres`) ve şifresini sorar, ardından:
+1. `odg_db` veritabanını oluşturur (yoksa),
+2. `db/schema.sql` ve `db/seed.sql` ile tabloları, iş kurallarını ve demo verilerini yükler,
+3. uygulamayı başlatır ve tarayıcıda `http://localhost:8090` adresini açar.
+
+Giriş ekranındaki demo hesaplarından birine tıklayıp **Giriş yap**'a basmak yeterlidir (şifre `Odg2026!`). Script her çalıştığında demo verileri baştan yüklenir. Şifre hiçbir dosyaya kaydedilmez.
+
+### Elle kurulum
+
 1. Veritabanını oluşturun:
    ```
    createdb odg_db
