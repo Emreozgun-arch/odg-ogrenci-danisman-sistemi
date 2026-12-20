@@ -33,7 +33,7 @@ import static com.maltepe.odg.web.RandevuController.bos;
 public class ProjeController {
 
     public record ProjeIstegi(String baslik, String aciklama, String ekipArkadasiNo) {}
-    public record AsamaIstegi(String baslik, LocalDateTime sonTarih) {}
+    public record AsamaIstegi(String baslik, String aciklama, LocalDateTime sonTarih) {}
     public record DegerlendirmeIstegi(String karar, String geriBildirim) {}
 
     static final long AZAMI_BOYUT = 20L * 1024 * 1024;   // FR-12: 20 MB
@@ -77,7 +77,7 @@ public class ProjeController {
                     select k.id, k.ad_soyad, k.ogrenci_no from proje_uyesi u join kullanici k on k.id = u.ogrenci_id
                     where u.proje_id = ? order by k.ad_soyad""", id));
             List<Map<String, Object>> asamalar = jdbc.queryForList("""
-                    select id, sira, baslik, son_tarih, tamamlandi, son_tarih < now() as suresi_gecti
+                    select id, sira, baslik, aciklama, son_tarih, tamamlandi, son_tarih < now() as suresi_gecti
                     from asama where proje_id = ? order by sira""", id);
             for (Map<String, Object> a : asamalar) {
                 a.put("teslimler", jdbc.queryForList("""
@@ -141,7 +141,7 @@ public class ProjeController {
         return Map.of("id", id, "durum", "AKTIF");
     }
 
-    /** FR-11: danışman projeye sıralı aşama ve son teslim tarihi ekler. */
+    /** FR-11: danışman projeye açıklaması ve son teslim tarihi olan sıralı bir görev (aşama) atar. */
     @PostMapping("/projeler/{id}/asamalar")
     public Map<String, Object> asamaEkle(@PathVariable int id, @RequestBody AsamaIstegi istek, HttpSession oturum) {
         Kimlik k = Kimlik.gerekli(oturum).rol("DANISMAN");
@@ -149,11 +149,13 @@ public class ProjeController {
         if (((Number) p.get("danisman_id")).intValue() != k.id()) throw Kimlik.yasak();
         if (!"AKTIF".equals(p.get("durum"))) throw Kimlik.hata(HttpStatus.CONFLICT, "FR-11: Aşama sadece aktif projeye eklenebilir");
         if (bos(istek.baslik())) throw Kimlik.hata(HttpStatus.BAD_REQUEST, "FR-11: Aşama başlığı zorunludur");
+        if (bos(istek.aciklama())) throw Kimlik.hata(HttpStatus.BAD_REQUEST, "FR-11: Görev açıklaması zorunludur");
+        if (istek.aciklama().trim().length() > 1000) throw Kimlik.hata(HttpStatus.BAD_REQUEST, "FR-11: Açıklama en fazla 1000 karakter olabilir");
         if (istek.sonTarih() == null) throw Kimlik.hata(HttpStatus.BAD_REQUEST, "FR-11: Son teslim tarihi zorunludur");
         Integer asamaId = jdbc.queryForObject("""
-                insert into asama(proje_id, sira, baslik, son_tarih)
-                values (?, (select coalesce(max(sira), 0) + 1 from asama where proje_id = ?), ?, ?) returning id""",
-                Integer.class, id, id, istek.baslik().trim(), RandevuController.zaman(istek.sonTarih()));
+                insert into asama(proje_id, sira, baslik, aciklama, son_tarih)
+                values (?, (select coalesce(max(sira), 0) + 1 from asama where proje_id = ?), ?, ?, ?) returning id""",
+                Integer.class, id, id, istek.baslik().trim(), istek.aciklama().trim(), RandevuController.zaman(istek.sonTarih()));
         olaylar.bildir(uyeler(id), "ASAMA_EKLENDI", "Yeni aşama: \"" + istek.baslik().trim() + "\"");
         olaylar.denetim(k.id(), "ASAMA_EKLE", "asama", asamaId);
         return Map.of("id", asamaId);

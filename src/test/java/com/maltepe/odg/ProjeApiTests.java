@@ -30,7 +30,7 @@ class ProjeApiTests extends ApiTestBase {
         int projeId = govde(r).get("id").asInt();
         MockHttpSession d = giris(DANISMAN);
         postJson(d, "/api/projeler/" + projeId + "/onayla", null).andExpect(status().isOk());
-        var a = postJson(d, "/api/projeler/" + projeId + "/asamalar", Map.of("baslik", "Tasarım", "sonTarih", sonTarih));
+        var a = postJson(d, "/api/projeler/" + projeId + "/asamalar", Map.of("baslik", "Tasarım", "aciklama", "Sınıf ve sıralama diyagramları", "sonTarih", sonTarih));
         a.andExpect(status().isOk());
         return govde(a).get("id").asInt();
     }
@@ -64,6 +64,22 @@ class ProjeApiTests extends ApiTestBase {
         JsonNode p = govde(getJson(giris(MEHMET), "/api/projeler")).get(0);
         assertThat(p.get("durum").asText()).isEqualTo("AKTIF");
         assertThat(p.get("asamalar").get(0).get("sira").asInt()).isEqualTo(1);
+        assertThat(p.get("asamalar").get(0).get("aciklama").asText()).isEqualTo("Sınıf ve sıralama diyagramları");
+    }
+
+    @Test
+    void gorevAciklamasiZorunlu_FR11() throws Exception {
+        int projeId = jdbc.queryForObject("select id from proje where danisman_id = 1 and durum = 'AKTIF' limit 1", Integer.class);
+        postJson(giris(DANISMAN), "/api/projeler/" + projeId + "/asamalar", Map.of("baslik", "Test raporu", "aciklama", " ", "sonTarih", "2027-01-15T23:59"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.hata").value(startsWith("FR-11")));
+    }
+
+    @Test
+    void sadeceProjeninDanismaniGorevAtar_FR11_FR02() throws Exception {
+        int projeId = jdbc.queryForObject("select id from proje where danisman_id = 1 and durum = 'AKTIF' limit 1", Integer.class);
+        Map<String, Object> gorev = Map.of("baslik", "X", "aciklama", "Y", "sonTarih", "2027-01-15T23:59");
+        postJson(giris(DANISMAN_2), "/api/projeler/" + projeId + "/asamalar", gorev).andExpect(status().isForbidden());
+        postJson(giris(ALI), "/api/projeler/" + projeId + "/asamalar", gorev).andExpect(status().isForbidden());
     }
 
     @Test
@@ -97,7 +113,7 @@ class ProjeApiTests extends ApiTestBase {
 
     private int aktifProjeVeAsamaIkinci(String sonTarih) throws Exception {
         int projeId = jdbc.queryForObject("select proje_id from proje_uyesi where ogrenci_id = 5", Integer.class);
-        var a = postJson(giris(DANISMAN), "/api/projeler/" + projeId + "/asamalar", Map.of("baslik", "Eski", "sonTarih", sonTarih));
+        var a = postJson(giris(DANISMAN), "/api/projeler/" + projeId + "/asamalar", Map.of("baslik", "Eski", "aciklama", "Geç teslim denemesi", "sonTarih", sonTarih));
         return govde(a).get("id").asInt();
     }
 

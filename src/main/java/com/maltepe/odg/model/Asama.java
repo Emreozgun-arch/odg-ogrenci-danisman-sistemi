@@ -33,6 +33,9 @@ public class Asama {
     @Column(name = "baslik", nullable = false, length = 120)
     private String baslik;
 
+    @Column(name = "aciklama", length = 1000)
+    private String aciklama;
+
     @Column(name = "son_tarih", nullable = false)
     private OffsetDateTime sonTarih;
 
@@ -51,4 +54,6 @@ public class Asama {
     public void setSonTarih(OffsetDateTime sonTarih) { this.sonTarih = sonTarih; }
     public Boolean getTamamlandi() { return tamamlandi; }
     public void setTamamlandi(Boolean tamamlandi) { this.tamamlandi = tamamlandi; }
+    public String getAciklama() { return aciklama; }
+    public void setAciklama(String aciklama) { this.aciklama = aciklama; }
 }

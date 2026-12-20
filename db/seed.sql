@@ -28,11 +28,11 @@ UPDATE randevu SET durum = 'ONAYLANDI' WHERE id = 1;   -- id=2 otomatik REDDEDIL
 INSERT INTO proje(baslik, aciklama, donem, danisman_id, durum) VALUES
  ('Öğrenci-Danışman Görüşme ve Proje Takip Sistemi', 'SE 342 dönem projesi', '2026-GUZ', 1, 'AKTIF');
 INSERT INTO proje_uyesi VALUES (1,3),(1,4);
-INSERT INTO asama(proje_id, sira, baslik, son_tarih, tamamlandi) VALUES
- (1,1,'Gereksinim Analizi','2026-10-20 23:59+03', true),
- (1,2,'UML Diyagramları',  '2026-11-04 23:59+03', true),
- (1,3,'Veritabanı',        '2026-11-10 23:59+03', false),
- (1,4,'Uygulama ve Test',  '2026-12-25 23:59+03', false);
+INSERT INTO asama(proje_id, sira, baslik, aciklama, son_tarih, tamamlandi) VALUES
+ (1,1,'Gereksinim Analizi','İşlevsel/işlevsel olmayan gereksinimler, iş kuralları ve kabul kriterleri.','2026-10-20 23:59+03', true),
+ (1,2,'UML Diyagramları',  'Use case, sınıf, sıralama, durum ve aktivite diyagramları.','2026-11-04 23:59+03', true),
+ (1,3,'Veritabanı',        'ER diyagramı ve iş kurallarını uygulayan PostgreSQL şeması.','2026-11-10 23:59+03', false),
+ (1,4,'Uygulama ve Test',  'Çalışan uygulama, otomatik testler ve test raporu.','2026-12-25 23:59+03', false);
 INSERT INTO teslim(asama_id, yukleyen_id, dosya_adi, dosya_boyut, teslim_tarihi) VALUES
  (1, 3, 'gereksinim_analizi.pdf', 524288,  '2026-10-20 22:00+03'),
  (2, 3, 'uml_diyagramlari.zip',  2097152, '2026-11-05 10:00+03');   -- geç teslim (BR-07)

@@ -205,6 +205,7 @@
   .asama.yakin .dugum { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
   .asama.gecti .dugum { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
   .asama-govde { min-width: 0; padding-top: 5px; }
+  .asama-aciklama { margin: 6px 0 8px; color: var(--muted); max-width: 72ch; line-height: 1.55; }
 
   /* Bildirimler */
   .bildirim { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -668,6 +669,7 @@ function projeKarti(p) {
       <span class="dugum" aria-hidden="true">${a.tamamlandi ? ikon('tik') : a.sira}</span>
       <div class="asama-govde">
       <div class="baslik-satir"><b>${esc(a.baslik)}</b> ${a.tamamlandi ? d('TAMAMLANDI') : ''} ${sonTarihCipi(a.son_tarih, a.tamamlandi)}</div>
+      ${a.aciklama ? `<p class="asama-aciklama">${esc(a.aciklama)}</p>` : ''}
       ${a.teslimler.length ? `<div class="scroll"><table><tr><th>Dosya</th><th>Tarih</th><th>Yükleyen</th><th>Durum</th><th>Geri bildirim</th><th></th></tr>
         ${a.teslimler.map(t => `<tr><td><a href="/api/teslimler/${t.id}/dosya">${ikon('dosya')} ${esc(t.dosya_adi)}</a> <span class="muted">${boyut(t.dosya_boyut)}</span></td>
           <td>${tarih(t.teslim_tarihi)} ${t.gec ? badge('GEC', 'Geç') : ''}</td><td>${esc(t.yukleyen)}</td><td>${d(t.karar)}</td>
@@ -699,14 +701,16 @@ function projeKarti(p) {
     <h3>Aşamalar</h3>
     ${asamalar ? `<ol class="asamalar">${asamalar}</ol>` : bos('bayrak', 'Henüz aşama yok', danisman ? 'Aşağıdan ilk aşamayı ve son teslim tarihini ekleyin.' : 'Danışmanınız aşamaları ve teslim tarihlerini burada tanımlayacak.')}
     ${danisman && p.durum === 'AKTIF' ? `<form class="inline form" data-a="asamaEkle" data-id="${p.id}">
-      <div><label>Yeni aşama</label><input name="baslik" required placeholder="ör. Test raporu"></div>
-      <div><label>Son teslim</label><input name="sonTarih" type="datetime-local" required></div><button>Aşama ekle</button></form>` : ''}
+      <div><label for="yeni-baslik-${p.id}">Yeni görev</label><input id="yeni-baslik-${p.id}" name="baslik" required maxlength="120" placeholder="ör. Test raporu"></div>
+      <div><label for="yeni-tarih-${p.id}">Son teslim</label><input id="yeni-tarih-${p.id}" name="sonTarih" type="datetime-local" required></div>
+      <div class="full"><label for="yeni-aciklama-${p.id}">Açıklama: ne teslim edilecek?</label><textarea id="yeni-aciklama-${p.id}" name="aciklama" required maxlength="1000" placeholder="ör. Test senaryoları, test verileri ve beklenen sonuçlar; her gereksinimin hangi testle doğrulandığı"></textarea></div>
+      <button class="primary">Görev ekle</button></form>` : ''}
   </section>`;
 }
 
 Object.assign(EYLEMLER, {
   projeOnayla: el => islem(() => api(`/projeler/${el.dataset.id}/onayla`, { method: 'POST' }), 'Proje aktif'),
-  asamaEkle: f => islem(() => api(`/projeler/${f.dataset.id}/asamalar`, { json: formVeri(f) }), 'Aşama eklendi'),
+  asamaEkle: f => islem(() => api(`/projeler/${f.dataset.id}/asamalar`, { json: formVeri(f) }), 'Görev eklendi'),
   teslim: f => islem(async () => {
     const r = await api(`/asamalar/${f.dataset.id}/teslim`, { method: 'POST', body: new FormData(f) });
     if (r.gec) toast('Teslim alındı (son tarihten sonra: GEÇ)', false);

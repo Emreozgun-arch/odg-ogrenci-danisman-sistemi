@@ -99,6 +99,7 @@ CREATE TABLE asama (                                                            
   proje_id    INT NOT NULL REFERENCES proje(id) ON DELETE CASCADE,
   sira        SMALLINT NOT NULL CHECK (sira > 0),
   baslik      VARCHAR(120) NOT NULL,
+  aciklama    VARCHAR(1000),                                                             -- görevin ne istediği
   son_tarih   TIMESTAMPTZ NOT NULL,
   tamamlandi  BOOLEAN NOT NULL DEFAULT false,
   UNIQUE (proje_id, sira)
