@@ -80,7 +80,7 @@ Tüm örnek kullanıcıların şifresi `Odg2026!` (veritabanında bcrypt ile sak
 
 Örnek bir demo akışı:
 1. Mehmet slot seçip randevu talep eder, sonra proje oluşturur.
-2. Emre Olca talebi onaylar, görüşmeyi "yapıldı" yapar, not ve aksiyon maddesi girer; projeyi onaylar ve aşama ekler.
+2. Emre Olca talebi onaylar, görüşmeyi "yapıldı" yapar, not ve aksiyon maddesi girer; projeyi onaylar ve açıklaması ile son tarihi olan bir görev (aşama) ekler.
 3. Mehmet aşamaya PDF yükler. Danışman revizyon ister, Mehmet yeni sürümü yükler, danışman kabul eder (ilerleme %100).
 4. Koordinatör raporu görür ve CSV olarak indirir.
 
@@ -120,16 +120,18 @@ Bu sürümde yapılmayanlar (JIRA backlog'da duruyor):
 ./mvnw test
 ```
 
-Testler seed verisi yüklenmiş veritabanında çalışır (`db/schema.sql` + `db/seed.sql`). Her test kendi transaction'ında koşar ve sonunda geri alınır; veritabanı değişmez. Toplam 52 test vardır:
+Testler seed verisi yüklenmiş veritabanında çalışır (`db/schema.sql` + `db/seed.sql`). Her test kendi transaction'ında koşar ve sonunda geri alınır; veritabanı değişmez. Toplam 54 test vardır:
 
 | Sınıf | Tür | Kapsam |
 |---|---|---|
 | `RepositoryTests` (7) | Veritabanı / repository | FR-01 e-posta kısıtı, BR-04, BR-06, BR-07, ilerleme görünümü |
 | `AuthApiTests` (9) | API entegrasyon (MockMvc) | Giriş, hatalı şifre, 5 denemede kilit, 401/403, çıkış |
 | `RandevuApiTests` (19) | API entegrasyon | Slot (BR-09, tekrar), talep (FR-05, BR-02, BR-05), onay/red (BR-04), iptal (BR-03), not (FR-08, BR-08), filtre ve görünürlük (FR-04, FR-09) |
-| `ProjeApiTests` (17) | API entegrasyon | Proje ve ekip (FR-10, BR-06), dosya türü/boyutu (FR-12), geç teslim (BR-07), revizyon döngüsü (FR-13), indirme yetkisi, bildirim ve hatırlatma (FR-14), atama (BR-01), rapor sayıları (FR-16) |
+| `ProjeApiTests` (19) | API entegrasyon | Proje ve ekip (FR-10, BR-06), görev açıklaması ve yetkisi (FR-11), dosya türü/boyutu (FR-12), geç teslim (BR-07), revizyon döngüsü (FR-13), indirme yetkisi, bildirim ve hatırlatma (FR-14), atama (BR-01), rapor sayıları (FR-16) |
 
 GitHub Actions her push'ta PostgreSQL 16 konteyneri açar, şemayı ve seed verisini yükler, ardından `./mvnw verify` çalıştırır.
+
+**Her gereksinimin hangi testle doğrulandığı** [docs/izlenebilirlik.md](docs/izlenebilirlik.md) dosyasındadır (izlenebilirlik matrisi + tarayıcıda yapılan sistem testleri ST-01…ST-06). Test sırasında bulunan hatalar; tekrar üretme adımları, beklenen/gerçekleşen sonuç, kök neden ve yeniden test bilgisiyle [docs/hata_kayitlari.md](docs/hata_kayitlari.md) dosyasındadır.
 
 ## LLM kullanımı
 
