@@ -1,12 +1,18 @@
 SET search_path TO odg;
+-- Tüm örnek kullanıcıların şifresi: Odg2026!  (bcrypt, NFR-02)
 INSERT INTO kullanici(email, sifre_hash, ad_soyad, rol, ogrenci_no, bolum) VALUES
- ('emreolca@maltepe.edu.tr',   '$2b$12$ornekHashDanisman', 'Emre Olca',          'DANISMAN',    NULL,        'Yazılım Mühendisliği'),
- ('koordinator@maltepe.edu.tr','$2b$12$ornekHashKoord',    'Bölüm Koordinatörü', 'KOORDINATOR', NULL,        'Yazılım Mühendisliği'),
- ('230706001@maltepe.edu.tr', '$2b$12$ornekHashOgr1',     'Ali Yılmaz',         'OGRENCI',     '230706001', 'Yazılım Mühendisliği'),
- ('230706002@maltepe.edu.tr', '$2b$12$ornekHashOgr2',     'Ayşe Demir',         'OGRENCI',     '230706002', 'Yazılım Mühendisliği'),
- ('230706003@maltepe.edu.tr', '$2b$12$ornekHashOgr3',     'Mehmet Kaya',        'OGRENCI',     '230706003', 'Yazılım Mühendisliği');
+ ('emreolca@maltepe.edu.tr',   '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri', 'Emre Olca',          'DANISMAN',    NULL,        'Yazılım Mühendisliği'),
+ ('koordinator@maltepe.edu.tr','$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri',    'Bölüm Koordinatörü', 'KOORDINATOR', NULL,        'Yazılım Mühendisliği'),
+ ('230706001@maltepe.edu.tr', '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri',     'Ali Yılmaz',         'OGRENCI',     '230706001', 'Yazılım Mühendisliği'),
+ ('230706002@maltepe.edu.tr', '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri',     'Ayşe Demir',         'OGRENCI',     '230706002', 'Yazılım Mühendisliği'),
+ ('230706003@maltepe.edu.tr', '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri',     'Mehmet Kaya',        'OGRENCI',     '230706003', 'Yazılım Mühendisliği');
 
-INSERT INTO danisman_atamasi(ogrenci_id, danisman_id, donem) VALUES (3,1,'2026-GUZ'),(4,1,'2026-GUZ'),(5,1,'2026-GUZ');
+-- İkinci danışman ve öğrencisi: yetki testleri (FR-02) için
+INSERT INTO kullanici(email, sifre_hash, ad_soyad, rol, ogrenci_no, bolum) VALUES
+ ('zeynep.arslan@maltepe.edu.tr', '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri', 'Zeynep Arslan', 'DANISMAN', NULL,        'Yazılım Mühendisliği'),
+ ('230706004@maltepe.edu.tr',    '$2a$10$aWXeGQFbBF8n48XC5BY/IeFnxFt2nJ8plxcEwjhaevQWRaPzNsdri', 'Can Öztürk',    'OGRENCI',  '230706004', 'Yazılım Mühendisliği');
+
+INSERT INTO danisman_atamasi(ogrenci_id, danisman_id, donem) VALUES (3,1,'2026-GUZ'),(4,1,'2026-GUZ'),(5,1,'2026-GUZ'),(7,6,'2026-GUZ');
 
 INSERT INTO musaitlik_slotu(danisman_id, baslangic, bitis, yer, online) VALUES
  (1, date_trunc('day', now()) + interval '3 day 10 hour', date_trunc('day', now()) + interval '3 day 10 hour 30 min', 'B Blok 312', false),
