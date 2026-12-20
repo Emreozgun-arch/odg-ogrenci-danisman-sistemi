@@ -225,6 +225,118 @@
   #login h1 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -0.03em; font-size: 1.7rem; }
   .isaretci.buyuk { width: 44px; height: 44px; }
 
+
+  /* ---------- v3: ölçek, derinlik, tam ekran giriş ---------- */
+  html { font-size: clamp(16px, 0.55vw + 9.5px, 18.5px); }
+  :root { --display: "Manrope", system-ui, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0f17; --card: #131a26; --line: #232c3c; --text: #eef2f8; --muted: #98a2b6;
+      --accent: #5b8cff; --accent-text: #08101f; --info-bg: #17254a; --ok: #4fd18b; --ok-bg: #11301f;
+      --bad: #ff7d6e; --bad-bg: #3a1814; --wait: #ffb547; --wait-bg: #3a2a0d; }
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #eef1f6; --card: #ffffff; --line: #dfe4ec; --accent: #2b5ce6; --info-bg: #e5ecfd; --wait: #b26b00; }
+  }
+  body { font-family: system-ui, "Segoe UI", sans-serif; font-size: 1rem; line-height: 1.5;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(900px 500px at 105% 0%, color-mix(in srgb, var(--wait) 9%, transparent), transparent 70%),
+      var(--bg);
+    background-attachment: fixed; min-height: 100vh; }
+  .wrap { max-width: 1180px; padding: 0 24px; }
+
+  /* kontroller: tıklanabilir boyut */
+  button, .btn { font-size: .95rem; padding: 9px 16px; border-radius: 10px; font-weight: 600; }
+  button.sm { padding: 6px 12px; font-size: .86rem; }
+  input, select, textarea { font-size: .98rem; padding: 10px 13px; border-radius: 10px; }
+  label { font-size: .86rem; margin-bottom: 6px; font-weight: 500; }
+  .muted { font-size: .92rem; }
+  table { font-size: .95rem; }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  th, td { padding: 11px 8px; }
+  .badge { font-size: .78rem; padding: 3px 10px; }
+  .meta { font-size: .9rem; }
+  .saat-buyuk { font-size: 1.25rem; }
+  .baslik-satir b { font-size: 1.08rem; }
+  .chip { font-size: .8rem; padding: 4px 11px; }
+  footer { font-size: .85rem; padding: 16px 0 32px; }
+
+  /* kartlar: hafif ışık kenarı + gölge */
+  .card { border-radius: 18px; padding: 24px; margin-bottom: 20px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--text) 3%, var(--card)), var(--card));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent), 0 18px 40px -24px rgba(0,0,0,.55); }
+  h2 { font-size: 1.2rem; }
+
+  /* üst çubuk: yapışkan, buzlu */
+  header.top { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 78%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
+  header.top .wrap { min-height: 68px; }
+  .brand { font-size: 1.25rem; }
+  .brand small { font-size: .8rem; }
+  .isaretci { width: 38px; height: 38px; }
+
+  /* sekmeler: kayan hap */
+  nav.tabs { display: inline-flex; gap: 2px; margin: 26px 0 22px; padding: 5px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line); max-width: 100%; }
+  nav.tabs button { isolation: isolate; z-index: 0; border: 0; padding: 9px 16px; font-weight: 600; background: transparent; }
+  nav.tabs button.on { background: transparent; color: var(--text); border-color: transparent; }
+  nav.tabs button:not(.on):hover { color: var(--text); }
+  nav.tabs .isaret { inset: 0; left: 0; right: 0; bottom: 0; height: auto; z-index: -1; border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .sayfa-bas { margin: 0 0 24px; }
+  .sayfa-bas h1 { font-size: clamp(2rem, 1.2rem + 1.8vw, 2.9rem); letter-spacing: -0.035em; }
+  .sayfa-bas p { font-size: 1rem; }
+  .takvim { width: 60px; border-radius: 14px; }
+  .takvim .gun { font-size: 1.6rem; }
+  .yuzde { font-size: 3rem; }
+  .ilerleme .bar, .bar { height: 12px; }
+  .bar > div { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--ok))); }
+  .stat { padding: 16px; border-radius: 14px; }
+  .stat .v { font-size: 1.7rem; font-weight: 800; }
+
+  /* ---------- Giriş: tam ekran, iki sütun ---------- */
+  #login { max-width: none; margin: 0; min-height: 100vh; display: grid; align-items: center;
+    grid-template-columns: minmax(0, 680px) minmax(360px, 440px); justify-content: center; gap: clamp(32px, 6vw, 120px);
+    padding: clamp(28px, 5vw, 80px) clamp(20px, 7vw, 130px); }
+  .tanitim .brand { margin-bottom: clamp(28px, 6vh, 64px); }
+  .tanitim .ust-etiket { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--wait); margin-bottom: 18px; }
+  .tanitim .ust-etiket::before { content: ""; width: 26px; height: 2px; background: currentColor; border-radius: 2px; }
+  #login .tanitim h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.6rem);
+    line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; max-width: 16ch; }
+  .tanitim h1 em { font-style: normal; color: var(--accent); }
+  .tanitim .giris-ozet { font-size: 1.1rem; color: var(--muted); max-width: 46ch; margin: 22px 0 0; line-height: 1.6; }
+  .onizleme { display: grid; gap: 12px; margin-top: clamp(32px, 6vh, 56px); max-width: 520px; }
+  .onizleme .kutu { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line); box-shadow: 0 20px 40px -26px rgba(0,0,0,.7); }
+  .onizleme .kutu:nth-child(2) { margin-left: 36px; }
+  .onizleme .kutu:nth-child(3) { margin-left: 72px; }
+  .onizleme .kutu b { display: block; font-family: var(--display); font-size: 1.02rem; }
+  .onizleme .kutu .muted { font-size: .86rem; }
+  .onizleme .kutu .badge { margin-left: auto; }
+  .onizleme .yuzde-kucuk { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--accent); width: 60px; text-align: center; letter-spacing: -0.04em; }
+  .onizleme .bar { width: 120px; margin-left: auto; }
+
+  .giris-kart { padding: clamp(26px, 3vw, 38px); margin: 0; border-radius: 22px; }
+  .giris-kart h2 { margin: 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; }
+  .giris-kart > .muted { margin: 6px 0 22px; }
+  .giris-kart button.primary { padding: 12px 16px; font-size: 1rem; margin-top: 4px; }
+  .demo-baslik { font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 26px 0 10px; }
+  .demo-baslik .muted { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+  .demo { gap: 8px; }
+  .demo button { font-size: .92rem; padding: 10px 12px; line-height: 1.35; }
+  .demo button:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .demo button .muted { font-size: .82rem; font-weight: 500; }
+
+  @media (max-width: 900px) {
+    #login { grid-template-columns: 1fr; align-items: start; }
+    .onizleme { display: none; }
+    .tanitim .brand { margin-bottom: 24px; }
+    .tanitim .giris-ozet { font-size: 1rem; }
+  }
+
   @media (max-width: 560px) {
     .satir { grid-template-columns: auto 1fr; }
     .satir > .sag { grid-column: 2; }
@@ -245,17 +357,28 @@
 </head>
 <body>
 
-<section id="login" class="card" hidden>
-  <div class="brand"><svg class="isaretci buyuk" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><g fill="none" stroke="var(--accent-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="20" height="18" rx="3.5"/><path d="M15 9.5v5M25 9.5v5M10 18h20"/><path d="m16.5 24 2.6 2.4 4.6-4.8"/></g></svg><span>ODG<small>Öğrenci–Danışman Görüşme ve Proje Takip</small></span></div>
-  <h1>Giriş yap</h1>
-  <p class="muted">Kurumsal e-postanızla girin; ekranlar rolünüze göre açılır.</p>
-  <form id="loginForm" class="form" style="grid-template-columns:1fr">
-    <div><label for="email">Kurumsal e-posta</label><input id="email" type="email" autocomplete="username" placeholder="ad@maltepe.edu.tr" required></div>
-    <div><label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required></div>
-    <button class="primary" type="submit">Giriş yap</button>
-  </form>
-  <h2 class="demo-baslik">Demo hesapları <span class="muted">(şifre: Odg2026!)</span></h2>
-  <div class="demo" id="demo"></div>
+<section id="login" hidden>
+  <div class="tanitim">
+    <div class="brand"><svg class="isaretci buyuk" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><g fill="none" stroke="var(--accent-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="20" height="18" rx="3.5"/><path d="M15 9.5v5M25 9.5v5M10 18h20"/><path d="m16.5 24 2.6 2.4 4.6-4.8"/></g></svg><span>ODG<small>Öğrenci–Danışman Görüşme ve Proje Takip</small></span></div>
+    <h1>Görüşmeler, projeler ve son tarihler <em>tek ekranda.</em></h1>
+    <p class="giris-ozet">Öğrenci randevu alır ve teslimini yükler. Danışman onaylar, not tutar, değerlendirir. Koordinatör atamaları ve raporları yönetir.</p>
+    <div class="onizleme" aria-hidden="true">
+      <div class="kutu gir" style="--i:1"><span class="takvim ton-wait"><span class="ay">Ara</span><span class="gun">23</span><span class="hg">Çar</span></span><span><b>UML diyagramları</b><span class="muted">11:00–11:30 · Ofis</span></span><span class="badge BEKLEMEDE">Bekliyor</span></div>
+      <div class="kutu gir" style="--i:2"><span class="takvim ton-ok"><span class="ay">Ara</span><span class="gun">24</span><span class="hg">Per</span></span><span><b>Proje konusu belirleme</b><span class="muted">14:00–15:00 · B Blok 312</span></span><span class="badge ONAYLANDI">Onaylandı</span></div>
+      <div class="kutu gir" style="--i:3"><span class="yuzde-kucuk">%50</span><span><b>ODG projesi</b><span class="muted">2 / 4 aşama tamamlandı</span></span><div class="bar"><div style="width:50%"></div></div></div>
+    </div>
+  </div>
+  <div class="card giris-kart">
+    <h2>Giriş yap</h2>
+    <p class="muted">Kurumsal e-postanızla girin; ekranlar rolünüze göre açılır.</p>
+    <form id="loginForm" class="form" style="grid-template-columns:1fr">
+      <div><label for="email">Kurumsal e-posta</label><input id="email" type="email" autocomplete="username" placeholder="ad@maltepe.edu.tr" required></div>
+      <div><label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required></div>
+      <button class="primary" type="submit">Giriş yap</button>
+    </form>
+    <h3 class="demo-baslik">Demo hesapları <span class="muted">(şifre: Odg2026!)</span></h3>
+    <div class="demo" id="demo"></div>
+  </div>
 </section>
 
 <div id="app" hidden>
